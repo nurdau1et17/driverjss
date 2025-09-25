@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Driver.js — Lightweight, no-dependency, vanilla JavaScript engine to drive user's focus across the page</title>
+
+  <!-- driver.js CSS (CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@latest/dist/driver.css"/>
+  <style>
+    body{margin:0;font-family:sans-serif;background:#f8fafc;color:#0b1220;}
+    header{background:#fff;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,0.05);}
+    nav a{margin-left:16px;color:#555;text-decoration:none;font-weight:600;}
+    .container{max-width:960px;margin:28px auto;padding:0 18px;}
+    .hero{background:#fff;padding:28px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.05);}
+    .hero h1{margin:0 0 12px;font-size:26px;}
+    .btn{background:#0b69ff;color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:600;}
+    .btn.ghost{background:transparent;color:#0b69ff;border:2px solid #0b69ff;}
+    .features{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px;}
+    .card{background:#fff;padding:14px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.04);}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo"><b><img src="driver.svg" alt="driver.js" style="width: 24px; height: 24px; vertical-align: middle; margin-right: 8px;">driver.js</b></div>
+    <nav>
+      <a href="#features" id="get-started"><img src="arrow.svg" alt="arrow" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 4px;">Get Started</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <h1 id="hero-title"><img src="star.svg" alt="star" style="width: 20px; height: 20px; vertical-align: middle; margin-right: 8px;">Lightweight product tours & highlights</h1>
+      <p id="hero-desc">Guide users through your UI with spotlight highlights, popovers and multi-step tours.</p>
+      <button class="btn" id="start-tour"><img src="arrow.svg" alt="arrow" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;">Show Demo Tour</button>
+      <button class="btn ghost" id="btn-get-started"><img src="star.svg" alt="star" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;">Highlight one</button>
+
+      <div class="features" id="features">
+        <div class="card" id="feature-1"><h4><img src="star.svg" alt="star" style="width: 18px; height: 18px; vertical-align: middle; margin-right: 6px;">Spotlight elements</h4><p>Focus user attention on elements.</p></div>
+        <div class="card" id="feature-2"><h4><img src="thumbs.svg" alt="thumbs" style="width: 18px; height: 18px; vertical-align: middle; margin-right: 6px;">Popover content</h4><p>Titles, descriptions, custom buttons.</p></div>
+        <div class="card" id="feature-3"><h4><img src="arrow.svg" alt="arrow" style="width: 18px; height: 18px; vertical-align: middle; margin-right: 6px;">Multiple steps</h4><p>Ordered walkthrough with navigation.</p></div>
+        <div class="card"><h4><img src="driver.svg" alt="driver" style="width: 18px; height: 18px; vertical-align: middle; margin-right: 6px;">Accessible</h4><p>Keyboard navigation & ARIA-friendly.</p></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- driver.js JS (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/driver.js@latest/dist/driver.js.iife.js"></script>
+  <script>
+    (function(){
+      const driverFactory = window?.driver?.js?.driver;
+      if (!driverFactory) {
+        console.error("driver.js not found");
+        return;
+      }
+
+      // create tour
+      const driverObj = driverFactory({
+        showProgress: true,
+        allowClose: true,
+        overlayColor: 'rgba(0,0,0,0.6)',
+        steps: [
+          {
+            element: '#hero-title',
+            popover: {
+              title: '⭐ Main Title',
+              description: 'Highlighting the main title on the page.',
+              position: 'bottom'
+            }
+          },
+          {
+            element: '#feature-1',
+            popover: {
+              title: '⭐ Spotlight elements',
+              description: 'You can highlight any arbitrary element.',
+              position: 'right'
+            }
+          },
+          {
+            element: '#feature-2',
+            popover: {
+              title: '👍 Popover content',
+              description: 'Add title, description and custom buttons.',
+              position: 'left'
+            }
+          },
+          {
+            element: '#get-started',
+            popover: {
+              title: '➡️ Get Started',
+              description: 'Example of highlighting a link.',
+              position: 'bottom',
+              // ✅ "Don't show again" button
+              sideButtons: [
+                {
+                  text: "❌ Don't show again",
+                  action: () => {
+                    localStorage.setItem("skipTour", "true");
+                    driverObj.destroy();
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      });
+
+      // start on button click
+      document.getElementById('start-tour')?.addEventListener('click', () => {
+        driverObj.drive();
+      });
+
+      // single highlight
+      document.getElementById('btn-get-started')?.addEventListener('click', () => {
+        driverObj.highlight({
+          element: '#feature-3',
+          popover: {
+            title: '⭐ Highlight single',
+            description: 'Example of highlighting a single block.'
+          }
+        });
+      });
+
+      // auto-start if no flag in localStorage
+      if (!localStorage.getItem("skipTour")) {
+        setTimeout(() => driverObj.drive(), 1000);
+      }
+    })();
+  </script>
+</body>
+</html>
